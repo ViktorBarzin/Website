@@ -205,7 +205,7 @@ bind with letsencrypt - https://www.vcloudnine.de/using-lets-encrypt-dns-01-chal
 1st idea: just use k8s as pivot
 issue: k8s cannot access 192.168.1.1/24 net bc it's hidden behind wireguard pod
 
-2nd idea: k8s redirect similar to f1.viktorbarzin.me 
+2nd idea: k8s redirect similar to f1.viktorbarzin.me
 nas overwrites nginx config on service reload
 let's use nginx on rpi then!
 nginx proxy_pass to https backend
@@ -224,4 +224,43 @@ add a label - https://albersdevelopment.net/2019/08/28/prometheus-adding-a-label
 join 2 metrics - https://stackoverflow.com/questions/44461801/how-can-i-join-two-metrics-in-a-prometheus-query
 prometheus relabeling presentation - https://www.slideshare.net/roidelapluie/taking-advantage-of-prometheus-relabeling-109483749
 
------------------------ Auto renew lets encrypt on k8s ----------------------- 
+----------------------- Auto renew lets encrypt on k8s -----------------------
+
+----------------------- logging dns requests -----------------------
+openwrt - limited resources, no python
+dnsmasq can log to file
+awk to process this file
+    - awk is fun!
+promethues exporter is in lua
+    - polymorphism in lua
+lua call awk? - nope
+
+dnsmasq to write to file
+nope flash will die fast, use linux pipe
+awk process to read form this pipe and create data
+exporter read output file
+
+communicate between exporter process and awk
+openwrt lua does not have signals :/
+
+lua partials lol
+fifos don't work :/
+
+awk's print > only overwrites on first instance...
+awk pipes!
+close awk pipes
+
+awk uses too many resources
+let's clear up - update queries only every n requests
+control N based on date time,
+time is got with srand lol - https://unix.stackexchange.com/questions/224969/current-date-in-awk
+
+lru in awk?
+im noob programming
+
+better in linux - cross compile go program?
+binary 2 MB :/ - upx?
+
+lua doesn't handle well closing named pipes - go writes but lua line by line reading doesn't find closed pipe
+
+go http server!
