@@ -1,5 +1,5 @@
 # Stage 1: Build the static site with Hugo
-FROM ghcr.io/gohugoio/hugo:v0.172.4@sha256:5d6760b0ab7b8b88b4af9a833301b08e8205a3380b277334dfefb8c769041cf6 AS builder
+FROM ghcr.io/gohugoio/hugo:v0.174.0@sha256:c42268812f02da6500283ca4969a4eb93fe95a640a97765aa578e003cc0e3b40 AS builder
 
 COPY --chown=hugo:hugo . /project
 RUN hugo --minify --noBuildLock
