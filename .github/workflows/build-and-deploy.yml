@@ -14,10 +14,23 @@ env:
 jobs:
   build:
     runs-on: ${{ inputs.runner || 'ubuntu-latest' }}
+    # One release at a time: two builds would compute the same version, and
+    # the second tag push would fail.
+    concurrency:
+      group: release-${{ github.repository }}
+      cancel-in-progress: false
     outputs:
-      image_tag: ${{ steps.meta.outputs.sha }}
+      image_tag: ${{ steps.release.outputs.version }}
     steps:
       - uses: actions/checkout@v4
+      # The next vX.Y.Z from conventional commits, at least a patch, tagged
+      # on Forgejo (ViktorBarzin/actions, release). The image gets X.Y.Z and
+      # the deploy sets it.
+      - id: release
+        uses: ViktorBarzin/actions/release@v1.1.0
+        with:
+          forgejo-token: ${{ secrets.FORGEJO_GIT_TOKEN }}
+          forgejo-repo: viktor/Website
       # On the homelab fallback runner (runner=homelab) the image builds on the
       # cluster's shared buildkitd, whose layer cache stays on its own disk
       # (infra stacks/woodpecker/buildkitd.tf), so no cache crosses the
@@ -37,6 +50,7 @@ jobs:
           push: true
           platforms: linux/amd64
           tags: |
+            viktorbarzin/${{ env.IMAGE_NAME }}:${{ steps.release.outputs.version }}
             viktorbarzin/${{ env.IMAGE_NAME }}:${{ steps.meta.outputs.sha }}
             viktorbarzin/${{ env.IMAGE_NAME }}:latest
           cache-from: ${{ inputs.runner != 'homelab' && 'type=gha' || '' }}
